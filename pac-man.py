@@ -5,12 +5,11 @@ if __name__ == "__main__":
     argc = len(sys.argv)
     if argc == 2:
         try:
-            # Parse everything
-        except:
-            # Parse except
-        try:
-            # Show menu / open game
-        except:
-            # Show menu except
+            from src.ConfigParser import ConfigParser
+            config = ConfigParser.from_file(argv[1])
+        except ValueError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            sys.exit(1)
     else:
-        print("Missing arguments. Run the program with a configuration file")
+        print("\nError: Expected exactly one configuration file."
+              "\nUsage: python3 pac-man.py config.json")
