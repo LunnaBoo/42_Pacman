@@ -5,16 +5,18 @@ PIP = $(VENV_PYTHON) -m pip
 MAIN = pac-man.py
 CONFIG = config.json
 SRC_DIR = src
+LIB_DIR = lib
+MAZEGENERATOR = $(LIB_DIR)/mazegenerator-2.1.0-py3-none-any.whl
 RM = rm -rf
 
-all: run
+all: install run
 
 $(VENV):
 	$(PYTHON) -m venv $(VENV)
 	$(VENV_PYTHON) -m ensurepip --upgrade
 
 install: $(VENV)
-	$(PIP) install -e '.[dev]'
+	$(PIP) install -e '.[dev]' ./$(MAZEGENERATOR)
 
 run:
 	PYTHONPATH=$(SRC_DIR) $(VENV_PYTHON) $(MAIN) $(CONFIG)
