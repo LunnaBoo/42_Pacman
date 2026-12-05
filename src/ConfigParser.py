@@ -50,8 +50,7 @@ class ConfigParser:
         else:
             self._warn(
                 "Invalid 'highscore_filename', "
-                f"using '{self.DEFAULT_HIGHSCORE}'"
-            )
+                f"using '{self.DEFAULT_HIGHSCORE}'")
             self.highscore_filename = self.DEFAULT_HIGHSCORE
 
         for key, limits in self.INT_RULES.items():
