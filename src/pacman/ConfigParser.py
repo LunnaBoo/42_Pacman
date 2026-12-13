@@ -17,6 +17,7 @@ class ConfigParser:
     level_max_time: int
     highscore_filename: str
     levels: list[dict[str, int]]
+    fullscreen: bool = False  # stub. Needs to be actually read and parsed
 
     MIN_LEVELS: int = 10
     DEFAULT_HIGHSCORE: str = "highscores.json"
@@ -50,7 +51,8 @@ class ConfigParser:
         else:
             self._warn(
                 "Invalid 'highscore_filename', "
-                f"using '{self.DEFAULT_HIGHSCORE}'")
+                f"using '{self.DEFAULT_HIGHSCORE}'"
+            )
             self.highscore_filename = self.DEFAULT_HIGHSCORE
 
         for key, limits in self.INT_RULES.items():
@@ -67,19 +69,21 @@ class ConfigParser:
         try:
             with open(path, encoding="utf-8") as file:
                 cleaned = "".join(
-                    "\n" if line.lstrip().startswith(("#", "//"))
-                    else line
-                    for line in file)
+                    "\n" if line.lstrip().startswith(("#", "//")) else line
+                    for line in file
+                )
 
             data = json.loads(cleaned)
 
         except OSError as error:
-            raise ValueError(f"Cannot open configuration file: {error}"
-                             ) from error
+            raise ValueError(
+                f"Cannot open configuration file: {error}"
+            ) from error
 
         except (ValueError, RecursionError) as error:
-            cls._warn(f"Invalid configuration content ({error}), "
-                      f"using defaults")
+            cls._warn(
+                f"Invalid configuration content ({error}), using defaults"
+            )
             data = {}
 
         return cls(data)
@@ -91,25 +95,21 @@ class ConfigParser:
 
     @classmethod
     def _validate_int(
-        cls,
-        value: Any,
-        name: str,
-        limits: tuple[int, int, int]
+        cls, value: Any, name: str, limits: tuple[int, int, int]
     ) -> int:
         """Validate an integer and clamp it to safe bounds."""
         default, low, high = limits
 
         if isinstance(value, bool) or not isinstance(value, int):
-            cls._warn(
-                f"'{name}' missing or not an int, using {default}")
+            cls._warn(f"'{name}' missing or not an int, using {default}")
             return default
 
         if not low <= value <= high:
             clamped = max(low, min(high, value))
 
             cls._warn(
-                f"'{name}' out of bounds [{low}, {high}], "
-                f"clamped to {clamped}")
+                f"'{name}' out of bounds [{low}, {high}], clamped to {clamped}"
+            )
             return clamped
 
         return value
@@ -117,10 +117,7 @@ class ConfigParser:
     @classmethod
     def _default_level(cls) -> dict[str, int]:
         """Create a level using the default dimensions."""
-        return {
-            key: limits[0]
-            for key, limits in cls.LEVEL_RULES.items()
-        }
+        return {key: limits[0] for key, limits in cls.LEVEL_RULES.items()}
 
     @classmethod
     def _validate_levels(cls, raw: Any) -> list[dict[str, int]]:
@@ -133,24 +130,26 @@ class ConfigParser:
 
         for i, item in enumerate(raw):
             if not isinstance(item, dict):
-                cls._warn(
-                    f"Level[{i}] invalid, using default dimensions")
+                cls._warn(f"Level[{i}] invalid, using default dimensions")
                 levels.append(cls._default_level())
                 continue
 
-            levels.append({
-                key: cls._validate_int(
-                    item.get(key),
-                    f"levels[{i}].{key}",
-                    limits)
-                for key, limits in cls.LEVEL_RULES.items()})
+            levels.append(
+                {
+                    key: cls._validate_int(
+                        item.get(key), f"levels[{i}].{key}", limits
+                    )
+                    for key, limits in cls.LEVEL_RULES.items()
+                }
+            )
 
         if len(levels) < cls.MIN_LEVELS:
             missing = cls.MIN_LEVELS - len(levels)
 
             cls._warn(
                 f"At least {cls.MIN_LEVELS} levels required, "
-                f"adding {missing} default levels")
+                f"adding {missing} default levels"
+            )
 
             for _ in range(missing):
                 levels.append(cls._default_level())
