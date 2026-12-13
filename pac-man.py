@@ -18,7 +18,5 @@ if __name__ == "__main__":
             print(f"Error: {error}", file=sys.stderr)
             sys.exit(1)
     else:
-        print(
-            "\nError: Expected exactly one configuration file."
-            "\nUsage: python3 pac-man.py config.json"
-        )
+        print("\nError: Expected exactly one configuration file."
+              "\nUsage: python3 pac-man.py config.json")
