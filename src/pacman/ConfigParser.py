@@ -17,7 +17,7 @@ class ConfigParser:
     level_max_time: int
     highscore_filename: str
     levels: list[dict[str, int]]
-    fullscreen: bool = False  # stub. Needs to be actually read and parsed
+    fullscreen: bool
 
     MIN_LEVELS: int = 10
     DEFAULT_HIGHSCORE: str = "highscores.json"
@@ -36,6 +36,10 @@ class ConfigParser:
     LEVEL_RULES: dict[str, tuple[int, int, int]] = {
         "width": (15, 5, 51),
         "height": (15, 5, 51),
+    }
+
+    BOOL_RULES: dict[str, bool] = {
+        "fullscreen": False,
     }
 
     def __init__(self, data: Any = None) -> None:
@@ -59,6 +63,10 @@ class ConfigParser:
             value = self._validate_int(data.get(key), key, limits)
             setattr(self, key, value)
 
+        for key, default in self.BOOL_RULES.items():
+            flag = self._validate_bool(data.get(key), key, default)
+            setattr(self, key, flag)
+
         self.levels = self._validate_levels(data.get("levels"))
 
     @classmethod
@@ -70,20 +78,18 @@ class ConfigParser:
             with open(path, encoding="utf-8") as file:
                 cleaned = "".join(
                     "\n" if line.lstrip().startswith(("#", "//")) else line
-                    for line in file
-                )
+                    for line in file)
 
             data = json.loads(cleaned)
 
         except OSError as error:
             raise ValueError(
                 f"Cannot open configuration file: {error}"
-            ) from error
+                ) from error
 
         except (ValueError, RecursionError) as error:
             cls._warn(
-                f"Invalid configuration content ({error}), using defaults"
-            )
+                f"Invalid configuration content ({error}), using defaults")
             data = {}
 
         return cls(data)
@@ -111,6 +117,18 @@ class ConfigParser:
                 f"'{name}' out of bounds [{low}, {high}], clamped to {clamped}"
             )
             return clamped
+
+        return value
+
+    @classmethod
+    def _validate_bool(cls, value: Any, name: str, default: bool) -> bool:
+        """Validate an optional flag: only JSON true/false are accepted."""
+        if value is None:
+            return default
+
+        if not isinstance(value, bool):
+            cls._warn(f"'{name}' must be true or false, using {default}")
+            return default
 
         return value
 
@@ -148,8 +166,7 @@ class ConfigParser:
 
             cls._warn(
                 f"At least {cls.MIN_LEVELS} levels required, "
-                f"adding {missing} default levels"
-            )
+                f"adding {missing} default levels")
 
             for _ in range(missing):
                 levels.append(cls._default_level())
